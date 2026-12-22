@@ -1,0 +1,12 @@
+---
+/** One exam skill: heading, explanation (slot) and its four drills. */
+import { Quiz } from "./Quiz";
+import { drillsFor } from "../data/drills";
+import { SKILLS } from "../data/site";
+const { id } = Astro.props;
+const skill = SKILLS.find((s) => s.id === id)!;
+---
+<h2 id={id}>{skill.name}</h2>
+<slot />
+<h3>Drills</h3>
+<Quiz client:visible questions={drillsFor(id)} />

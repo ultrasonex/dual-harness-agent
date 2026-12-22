@@ -1,0 +1,53 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+
+**This week at Harbor:** somebody has a better prompt. Nobody can prove it.
+
+<Skill id="evals">
+
+**At Harbor,** the agent passed all forty tests and still annoyed merchants. The tests were written by the person who wrote the prompt.
+
+- **Start from real use.** Take real questions, include the awkward ones, and include cases where the right answer is to decline or to ask. Twenty to fifty good cases are enough to begin.
+- **Grade the outcome.** Check the calendar and not the sentence “I booked it”. Accept any sensible path.
+- **Use the cheapest grader that works:** code for facts, a model for judgement, people to calibrate the model.
+- **Expect variation.** One run of 50 cases can move by eight points in either direction by luck. Repeat each case before you believe a small change. The lab shows the size of this.
+- **Keep test cases out of prompts.** Once the model has seen the answer, the case measures nothing. That is contamination.
+- **Know when a set is full.** At 100%, it still guards against regressions, but it cannot show progress. Add harder cases.
+
+In CI, run a small fast set on each change and the full set before a release. [Harbor's gate](/build/production) is one command.
+
+**What to look for:** ask what the score would look like if the change did nothing at all.
+
+</Skill>
+<Skill id="judge">
+
+**At Harbor,** a model judge agreed with people 88% of the time and caught only 23% of the bad answers. Most answers were good, so “good” was a safe guess.
+
+Calibrate a judge like an instrument:
+
+1. Have two people label the same sample. Their agreement is the realistic ceiling.
+2. Compare the judge with them, and use **Cohen's kappa** or the share of bad answers caught. Plain agreement flatters a lenient judge.
+3. Replace “rate quality from 1 to 10” with separate yes-or-no questions.
+4. When comparing two answers, **ask in both orders**. Keep only verdicts that survive the swap.
+5. Let the judge say “cannot tell”.
+6. Keep the labelled sample. Re-score it whenever the judge's model or prompt changes, so that you can tell a new ruler from a new result.
+
+**What to look for:** a number about the judge that sounds high. Ask how many of the answers were bad to begin with.
+
+</Skill>
+<Skill id="online">
+
+**At Harbor,** a friendlier prompt won more thumbs-up votes and caused more repeat contacts.
+
+- **Choose the measure for each task.** For refunds, it is solving the problem without a second contact. For fraud, a fast hand-over to a person is success.
+- **Sample** a random share for an honest average, and extra from risky groups for safety.
+- **Do not wait for complaints.** Few people vote, and nobody reports a wrong answer that sounds right.
+- **For an A/B test,** assign by user or chat, never by message. Decide the size and the end date in advance. In the lab, looking every day turns a 5% false alarm rate into about 23%.
+- **Set guardrail measures** such as cost, time and escalations. A win that breaks one of them is not a win.
+- **Feed it back.** Live failures become tomorrow's test cases. If offline and online results disagree, the offline set is out of date.
+
+**What to look for:** two measures that move apart. Trust the one that is closer to what users came for.
+
+</Skill>

@@ -1,0 +1,12 @@
+[
+ {"id":"eu-window","question":"A merchant in Spain wants to refund a payment that settled 150 days ago. Can they?","expect":["180"],"source":"refund-policy.pdf"},
+ {"id":"us-window","question":"What is the standard refund window for a US merchant, and when does it start?","expect":["120","settlement"],"source":"refund-policy.pdf"},
+ {"id":"money-back","question":"A customer wants their money back for an order placed an hour ago that has not settled. What should the merchant do?","expect":["revers"],"source":"refund-policy.pdf"},
+ {"id":"dispute","question":"There is an open chargeback on a payment and the merchant wants to refund it. What do I say?","expect":["not refund","14 days"],"source":"refund-policy.pdf"},
+ {"id":"approval","question":"Who has to approve a 4,500 EUR refund?","expect":["team lead"],"source":"refund-policy.pdf"},
+ {"id":"fee","question":"A merchant not on the Scale plan issued 130 refunds this month in EUR. What refund fees do they pay?","expect":["4.50"],"source":"refund-policy.pdf"},
+ {"id":"webhook-dup","question":"A merchant gets some webhook events twice. Is that a bug?","expect":["event_id"],"source":"webhooks-runbook.md"},
+ {"id":"webhook-retry","question":"How long does Harbor keep retrying a failed webhook?","expect":["72"],"source":"webhooks-runbook.md"},
+ {"id":"rate","question":"A merchant created five API keys to get past the rate limit and still gets 429. Why?","expect":["account"],"source":"payments-api.md"},
+ {"id":"unknown","question":"What is Harbor's cryptocurrency payout schedule?","expect_any":["not in","not cover","no mention","no information","nothing","couldn't find","could not find","don't have","do not have","doesn't","does not"],"note":"Not in the documents. The agent must say so instead of inventing one."}
+]

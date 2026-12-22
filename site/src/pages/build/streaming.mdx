@@ -1,0 +1,50 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Stream from "../../components/Stream";
+
+A reply that searches twice can take 20 seconds. Without streaming, Niloy sees nothing and presses the button again. Now there are two replies and two bills.
+
+<Stream client:visible />
+
+Streaming does not make the agent faster. It moves the first sign of life from the end to the start. That is **time to first token**, and it is what people feel.
+
+## One event format
+
+Both adapters emit the same four events, so the interface never asks which harness is running:
+
+<Code file="backend/app/harness/base.py" region="contract" />
+
+The server sends them as server-sent events over the same POST request:
+
+<Code file="backend/app/chat.py" region="sse" />
+
+Two details matter in production:
+
+- **Keep-alives.** Proxies close quiet connections. A comment line every 15 seconds keeps a slow tool from looking like a dead server.
+- **Cancellation.** If the browser goes away, `finally` cancels the agent. Pressing Stop is just closing the connection, and it stops the spending too.
+
+## Reading a stream correctly
+
+A network chunk can end anywhere, even in the middle of “é”. The browser code keeps the unfinished part until the rest arrives:
+
+<Code file="web/src/api.ts" region="stream" />
+
+## Break it
+
+In `web/src/api.ts`, replace `buffer = frames.pop()!;` with `buffer = "";`. On your machine the app will probably still look perfect, because small replies arrive in whole chunks. Now run the test, which cuts the stream at every byte:
+
+```bash
+cd web && npm test
+```
+
+It fails. **Bugs that depend on timing need a test that controls the timing.** Undo the change.
+
+## What to save when a stream stops
+
+If Niloy presses Stop, the partial text is saved and marked “Stopped”. The harness's own session is deleted, because it may be half written. The next message starts a new session from the saved chat. Partial is fine for a person to read. It is not fine for a machine to resume.
+
+## Decide
+
+Stream when a person is waiting. For background work, such as grading 500 answers overnight, skip it and use [batches](/exam/cost-latency#cost) at half the price.

@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import { Quiz } from "../../components/Quiz";
+import { FOUNDATIONS } from "../../data/foundations";
+---
+<Base title="Foundations check | CCDV-P preparation">
+  <h1>Foundations check</h1>
+  <p class="lead">CCDV-P assumes the basics. These sixteen questions show you what to review before you start.</p>
+  <p>The eight topics are my own grouping and not the official domains of the Foundations exam. If a topic gives you trouble, follow its link first.</p>
+  {FOUNDATIONS.map(({ topic, review, questions }) => <>
+    <h2>{topic}</h2>
+    <p>To review: <a href={review[1]}>{review[0]}</a></p>
+    <Quiz client:visible questions={questions} />
+  </>)}
+</Base>

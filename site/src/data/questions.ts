@@ -1,0 +1,66 @@
+const P = "https://platform.claude.com/docs/en/";
+const C = "https://code.claude.com/docs/en/";
+/** Sources for the answer explanations. General engineering judgement cites the closest official page. */
+export const DOCS = {
+  agents: ["Building effective agents", "https://www.anthropic.com/engineering/building-effective-agents"],
+  context: ["Effective context engineering", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"],
+  multi: ["Multiagent orchestration", P + "managed-agents/multiagent-orchestration"],
+  managed: ["Managed Agents overview", P + "managed-agents/overview"],
+  policies: ["Permission policies", P + "managed-agents/permission-policies"],
+  subagents: ["Subagents", C + "sub-agents"],
+  sessions: ["Persist sessions to external storage", C + "agent-sdk/session-storage"],
+  hosting: ["Hosting the Agent SDK", C + "agent-sdk/hosting"],
+  secure: ["Securely deploying AI agents", C + "agent-sdk/secure-deployment"],
+  observability: ["Agent SDK observability", C + "agent-sdk/observability"],
+  thinking: ["Preserved thinking", P + "build-with-claude/preserved-thinking"],
+  compaction: ["Compaction", P + "build-with-claude/compaction"],
+  editing: ["Context editing", P + "build-with-claude/context-editing"],
+  memory: ["Memory tool", P + "agents-and-tools/tool-use/memory-tool"],
+  toolsearch: ["Tool search tool", P + "agents-and-tools/tool-use/tool-search-tool"],
+  midsystem: ["Mid-conversation system messages", P + "build-with-claude/mid-conversation-system-messages"],
+  caching: ["Prompt caching", P + "build-with-claude/prompt-caching"],
+  diagnostics: ["Cache diagnostics", P + "build-with-claude/cache-diagnostics"],
+  limits: ["Rate limits", P + "api/rate-limits"],
+  errors: ["API errors", P + "api/errors"],
+  stops: ["Stop reasons", P + "build-with-claude/handling-stop-reasons"],
+  refusals: ["Refusals and fallback", P + "build-with-claude/refusals-and-fallback"],
+  batch: ["Batch processing", P + "build-with-claude/batch-processing"],
+  mcp: ["MCP connector", P + "agents-and-tools/mcp-connector"],
+  migration: ["Model migration guides", P + "about-claude/models/migration-guide"],
+  retention: ["API and data retention", P + "manage-claude/api-and-data-retention"],
+  citations: ["Citations", P + "build-with-claude/citations"],
+  hallucination: ["Reduce hallucinations", P + "test-and-evaluate/strengthen-guardrails/reduce-hallucinations"],
+  retrieval: ["Contextual retrieval", "https://www.anthropic.com/engineering/contextual-retrieval"],
+  otel: ["OpenTelemetry for the Claude API", P + "manage-claude/opentelemetry"],
+  monitoring: ["Claude Code monitoring", C + "monitoring-usage"],
+  evals: ["Define success criteria and build evaluations", P + "test-and-evaluate/develop-tests"],
+  agentevals: ["Demystifying evals for AI agents", "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"],
+  cost: ["Optimizing for cost and intelligence", P + "about-claude/models/optimizing-for-cost-and-intelligence"],
+  latency: ["Reducing latency", P + "test-and-evaluate/strengthen-guardrails/reduce-latency"],
+  effort: ["Effort", P + "build-with-claude/effort"],
+  injection: ["Mitigate jailbreaks and prompt injections", P + "test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"],
+  owasp: ["OWASP Top 10 for LLM Applications", "https://genai.owasp.org/llm-top-10/"],
+  nist: ["NIST AI Risk Management Framework", "https://www.nist.gov/itl/ai-risk-management-framework"],
+  wif: ["Workload Identity Federation", P + "manage-claude/workload-identity-federation"],
+  workspaces: ["Workspaces", P + "manage-claude/workspaces"],
+  permissions: ["Configure permissions", C + "permissions"],
+  hooks: ["Hooks", C + "hooks"],
+  worktrees: ["Worktrees", C + "worktrees"],
+  teams: ["Agent teams", C + "agent-teams"],
+  codereview: ["Code Review", C + "code-review"],
+  headless: ["Run Claude Code programmatically", C + "headless"],
+  goal: ["Keep Claude working toward a goal", C + "goal"],
+  scheduled: ["Automate work with scheduled tasks", C + "routines"],
+  settings: ["Managed settings", C + "managed-settings"],
+  managedmcp: ["Managed MCP", C + "managed-mcp"],
+  skills: ["Skills for enterprise", P + "agents-and-tools/agent-skills/enterprise"],
+  gateway: ["LLM gateways", C + "llm-gateway"],
+} as const satisfies Record<string, readonly [string, string]>;
+
+/** The correct option is written first; options are shuffled when shown. `why` explains each option in the same order. */
+export type Question = { id: string; skill: string; q: string; options: string[]; why: string[]; doc: keyof typeof DOCS };
+type Row = [skill: string, q: string, options: [string, string][], doc: keyof typeof DOCS];
+
+export const questions = (prefix: string, rows: Row[]): Question[] => rows.map(([skill, q, options, doc], i) => ({
+  id: `${prefix}-${i + 1}`, skill, q, doc, options: options.map((o) => o[0]), why: options.map((o) => o[1]),
+}));

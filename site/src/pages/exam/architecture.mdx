@@ -1,0 +1,86 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+import Flow from "../../components/Flow";
+
+**This week at Harbor:** disputes. A single case can take twenty steps and two days, and a server restart must not send a refund twice.
+
+<Flow client:visible name="dispute" />
+
+<Skill id="orchestration">
+
+**At Harbor,** the dispute agent sent out three workers at once. One of them needed another's result, so it guessed.
+
+A supervisor plans, workers do separate pieces, and the supervisor combines short reports. Three rules decide whether it works:
+
+- **Split by independence.** If B needs A's result, run them in order. Draw the arrows first, then count the agents.
+- **Brief completely.** A worker sees its task message and nothing else. Include the goal, the names, the limits and the form of the answer.
+- **Return little.** A finding and a pointer to the source. If workers return everything they read, you have moved the problem and not solved it.
+
+Put a person in front of actions that cannot be undone. The check belongs in code, around the tool. If approval can take days, save the state, stop the process and resume later.
+
+In [Managed Agents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration), agents in one session share files and credentials but not conversations. Isolated context does not mean isolated access.
+
+**What to look for in a question:** independent parts and bulky reading suggest workers. A fixed chain, or a single small task, suggests one agent.
+
+</Skill>
+<Skill id="durable">
+
+**At Harbor,** a deployment killed a run between “refund issued” and “refund recorded”.
+
+Checkpoints let a run continue. They do not make it safe, because the crash can fall between an effect and its record. The full recipe has three parts:
+
+1. **Save after each step,** outside the process.
+2. **Make effects idempotent.** Send a key built from the case and the step, so a repeat returns the first result.
+3. **Claim work with a lease that expires,** so that two servers never run one case, and a crash never blocks it for ever.
+
+Survive a **model change** too. Thinking blocks are [tied to the exact history, model and account](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) that produced them. Keep a readable record of your own, and rebuild from it. [Switching harness](/build/switching) in this app uses the same idea.
+
+The Agent SDK writes transcripts to local disk. In containers, [mirror them to shared storage](https://code.claude.com/docs/en/agent-sdk/session-storage).
+
+**What to look for:** “runs again”, “twice” and “after a restart” point to idempotency. “History is gone” points to storage.
+
+</Skill>
+<Skill id="selection">
+
+**At Harbor,** three teams proposed three architectures for the same dispute. Ask these questions in order, and stop at the first yes:
+
+| Question | If yes |
+|---|---|
+| Can one call answer it, with everything in the prompt? | One call |
+| Are the steps always the same? | A workflow in code |
+| Does the path depend on what is found? | One agent |
+| Are there large, independent parts, or parts that need different permissions? | A supervisor with workers |
+
+Then choose who runs it:
+
+| Option | You own | Choose it when |
+|---|---|---|
+| Messages API | Loop, tools, state | You need full control, or the loop is tiny |
+| Claude Agent SDK | Hosting, state, tools | You want Claude Code's loop on your servers |
+| Deep Agents and others | Hosting, state, tools | You need several model providers or graph checkpoints |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Configuration and tools | You want no loop and no sandbox to run |
+
+Constraints often decide before preference does: [data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention), region, platform features and team size. Managed Agents, for example, is not available with zero data retention.
+
+**What to look for:** the simplest option that meets every stated constraint. A more powerful design that breaks one constraint is wrong.
+
+</Skill>
+<Skill id="context">
+
+**At Harbor,** long disputes grew slow and expensive, and the agent forgot what the merchant had asked for on day one.
+
+| Problem | Tool | Watch out for |
+|---|---|---|
+| History is too long | [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction): replace old turns with a summary | Summaries lose detail. Write key decisions somewhere else |
+| Old tool results fill the window | [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) | Each clearing rewrites the cache. Clear rarely, in large steps |
+| Too many tools | [Tool search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool) with deferred tools | Keep the three to five most used ones loaded |
+| New instructions partway through | A [system message added at the end](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) | Editing the top one throws the cache away |
+| Facts for the next chat | Memory outside the conversation | Decide who may write to it, and when it expires |
+
+One idea sits behind the whole table: **the prefix is precious.** Add to the end, and do not edit the middle. That keeps the cache, and keeps thinking blocks valid.
+
+**What to look for:** a sudden jump in cost with the same traffic means that something changed near the front of the prompt.
+
+</Skill>

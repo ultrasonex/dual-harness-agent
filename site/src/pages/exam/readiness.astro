@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import Readiness from "../../components/Readiness";
+---
+<Base title="Readiness tracker | CCDV-P preparation">
+  <h1>Readiness tracker</h1>
+  <p class="lead">A domain is ready when at least 80% of its drills are right and its lab is done.</p>
+  <p>I chose the 80% as a study target. It is not an official threshold, and it does not predict your result. Your progress stays in this browser.</p>
+  <div class="wide"><Readiness client:load /></div>
+</Base>

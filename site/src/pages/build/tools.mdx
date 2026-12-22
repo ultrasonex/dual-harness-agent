@@ -1,0 +1,45 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+A tool has two sides. The model reads its name, description and parameters. Your code runs it. Most security problems in agents come from putting something on the first side that belonged on the second.
+
+<Flow client:visible name="tools" />
+
+## Bind identity in code
+
+<Code file="backend/app/tools.py" region="tools" />
+
+`build_tools(user_id)` returns three plain functions. `user_id` is captured when they are built, from the signed-in user, so it never appears in the schema. The model can ask for anything it likes in `query`. It cannot ask **as** somebody else.
+
+The rest is written for the model as reader:
+
+- **The description says when, not only what.** “Use this before any web search” shapes behaviour better than a longer system prompt does.
+- **Results are JSON.** Text from a document stays inside a string, so it cannot pretend to be structure.
+- **Results name their source.** The model can only cite a page if you give it the page.
+- **Memory has a size limit,** checked in code. The description asks for short facts. The code insists.
+
+## Errors are for the model to read
+
+If a tool raises, both adapters turn the exception into an error result. The model sees “Tavily search failed with HTTP 500” and can try something else or say so. If you raise out of the loop instead, one flaky search kills the whole reply.
+
+## Break it
+
+In `backend/app/documents.py`, find `where c.user_id = %s` in `search` and change it to `where %s::text is not null`. The code still runs, and every search still returns sensible results. Then:
+
+```bash
+uv run pytest -k test_users_cannot_see_each_other
+```
+
+It fails: Marco can now read Niloy's upload. In a demo with one user you would never have noticed. **Isolation needs a test with two users**, because nothing looks wrong with one. Put the line back.
+
+## Decide
+
+| Question | Answer |
+|---|---|
+| Should the model choose this value? | Only if a wrong or hostile value does no harm. Identity, tenant, price and permission never qualify |
+| One tool with a `mode`, or several tools? | Several, when they carry different risks. You can then allow one and gate another |
+| How many tools? | As few as the task needs. Around 10 tools, or 10,000 tokens of definitions, [tool search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool) starts to pay |
+| Does the tool write or send? | Then it needs more than a description. See [guardrails](/exam/security#guardrails) |

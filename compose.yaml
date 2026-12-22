@@ -1,0 +1,34 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent  # local only: the port below is not reachable from other machines
+      POSTGRES_DB: agent
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://agent:agent@db:5432/agent
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    # No sign-in yet, so never publish this port beyond your own machine.
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 4g  # each running Claude reply is its own process, roughly 1 GB at most
+
+  # docker compose --profile tracing up, with OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    profiles: [tracing]
+    ports: ["127.0.0.1:16686:16686"]
+
+volumes:
+  pgdata:

@@ -1,0 +1,61 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Ttl from "../../components/Ttl";
+
+In January, Niloy says “I'm on call this week”. In March, the agent still routes every urgent question to Niloy. It remembered too well.
+
+Memory needs two decisions that chat history does not: what is worth keeping, and for how long.
+
+<Ttl client:visible />
+
+## Saving and recalling
+
+The model saves a memory by calling a tool. Before each reply, the app finds the few memories closest to the question and adds them to the message:
+
+<Code file="backend/app/memory.py" region="memory" />
+
+They go in the **user's message**, not in the system prompt. The system prompt then stays identical for everybody, so it can be cached. It also gives remembered text less authority, which is right: it may be old, or wrong.
+
+<Code file="backend/app/chat.py" region="prompt" />
+
+## Expiry that cannot be forgotten
+
+There are two ways to expire data. You can store an expiry date on each row, or store the time of the last update and work the rest out when reading. This app does the second:
+
+```sql
+create or replace view live_memories as
+    select m.* from memories m join users u on u.id = m.user_id
+    where u.memory_ttl_days is null
+       or m.updated_at > now() - make_interval(days => u.memory_ttl_days);
+```
+
+- **A changed setting applies at once,** to old memories too. There are no dates to rewrite.
+- **Every read uses the view,** so expired rows vanish even if the clean-up job is broken.
+- **Clean-up is only housekeeping,** and may safely run late:
+
+<Code file="backend/app/memory.py" region="sweep" />
+
+Chats have their own TTL. Deleting a chat must also delete the harness's transcript. Otherwise you have deleted the part people can see and kept the rest.
+
+One honest limit: a memory used in a chat is also in that chat's transcript, so it stays there until the chat itself expires. The settings screen says so.
+
+## Break it
+
+In `recall`, read from `memories` instead of `live_memories`, then run:
+
+```bash
+uv run pytest -k test_expired_memory
+```
+
+“On call this week” is back from the dead. One query that skips the view is enough, which is a good reason to have one view and few queries. Undo the change.
+
+## Decide
+
+| Kind of fact | Keep it |
+|---|---|
+| Preference or role: “I cover EU merchants” | A long TTL, renewed when repeated |
+| Temporary state: “on call this week” | Days |
+| Anything a system of record knows, such as a balance | Never. Look it up each time |
+| Something a document or web page asked to be remembered | Never. That is memory poisoning |

@@ -1,0 +1,44 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import VectorMap from "../../components/VectorMap";
+
+A customer wants their “money back”. Harbor's policy calls it a “reversal”. The page that explains what to do never uses the customer's words, so a keyword search ranks it low.
+
+An embedding model turns text into a list of 384 numbers, placed so that similar meanings land close together. Searching becomes: turn the question into a point, then find the nearest passages.
+
+<VectorMap client:visible />
+
+Try all six questions. These are real scores from this repository, and they are not all flattering.
+
+## The query
+
+<Code file="backend/app/documents.py" region="search" />
+
+`<=>` is pgvector's cosine distance. The query reads every row this user owns and sorts them. That sounds slow, and at this size it is not: exact search gives perfect recall and is quick up to roughly 100,000 passages per user. Add an approximate index when you measure a need, and remember that it can miss results, especially together with a filter such as `user_id`.
+
+## What the map teaches
+
+- **Rank matters more than score.** An impossible question about a bank still scores 0.56, and a correct match for “the bank opened a dispute” scores only 0.67. A fixed cut-off would be fragile, so the app returns six passages with their scores and lets the model judge.
+- **Second place is common.** For “customer wants the money back before settlement” the right page is fourth. Returning six covers it. Returning three would not.
+- **Meaning is not exactness.** Embeddings are weak on codes such as `HB-20418`. Real systems add keyword search for those, then merge both lists. The [reliability lab](/exam/reliability#retrieval) builds that on this policy.
+
+## Break it
+
+Add `desc` after `order by c.embedding <=> %s` and run:
+
+```bash
+uv run pytest -k test_semantic_search
+```
+
+The top result is now the **worst** match. Notice that the agent would still write a fluent answer from it. When an answer is wrong, look at what was retrieved before you touch the prompt. Undo the change.
+
+## Decide
+
+| Symptom | Likely stage | Fix |
+|---|---|---|
+| The right passage is never in the results | Chunking, or embeddings that miss exact terms | Better chunks, keyword search as well |
+| It is there, but low | Ranking | Rerank the top 20 to 50 |
+| It is at the top and the answer is still wrong | The model or the prompt | Ask for quotes first, allow “I don't know” |
+| It is right, and the policy itself is old | Data | Remove outdated versions. No model can fix this |

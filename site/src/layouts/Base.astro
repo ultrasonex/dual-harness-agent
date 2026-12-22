@@ -1,0 +1,47 @@
+---
+import "../styles/site.css";
+import { CHAPTERS, CHECKED, DOMAINS, GUIDE, REPO } from "../data/site";
+const { title, description = "Build a production-grade agent on the Claude Agent SDK and Deep Agents, and prepare for CCDV-P." } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const here = Astro.url.pathname.replace(/\/$|\.html$/, "");
+const current = (path: string) => (here === base + path ? "page" : undefined);
+const extras = [["/exam/foundations", "Foundations check"], ["/exam/practice", "Practice exam"], ["/exam/capstone", "Capstone"], ["/exam/readiness", "Readiness tracker"]];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}/flag.svg`} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <nav class="side" aria-label="Chapters">
+        <a class="brand" href={`${base}/`}><img src={`${base}/flag.svg`} alt="" /> Two harnesses, one agent</a>
+        <button class="btn menu-button" style="margin: 0 1.25rem .6rem" aria-expanded="false">Chapters</button>
+        <div class="menu">
+          <h2>Build the agent</h2>
+          <ol>{CHAPTERS.map((c, i) => <li><a href={`${base}/build/${c.slug}`} aria-current={current(`/build/${c.slug}`)}><span>{i}</span>{c.title}</a></li>)}</ol>
+          <h2>Prepare for CCDV-P</h2>
+          <ol>{DOMAINS.map((d, i) => <li><a href={`${base}/exam/${d.slug}`} aria-current={current(`/exam/${d.slug}`)}><span>{i + 1}</span>{d.title}</a></li>)}</ol>
+          <ul style="margin-top: .6rem">{extras.map(([path, name]) => <li><a href={base + path} aria-current={current(path)}><span></span>{name}</a></li>)}</ul>
+        </div>
+      </nav>
+      <main id="main">
+        <slot />
+        <footer>
+          <p>Unofficial. Not affiliated with or endorsed by Anthropic. Exam objectives come from the <a href={GUIDE}>official exam guide</a>; every question here is original. Facts last checked {CHECKED}. <a href={REPO}>Source code</a></p>
+        </footer>
+      </main>
+    </div>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>(".menu-button")!;
+      button.addEventListener("click", () => {
+        button.setAttribute("aria-expanded", String(document.querySelector(".side")!.classList.toggle("open")));
+      });
+    </script>
+  </body>
+</html>

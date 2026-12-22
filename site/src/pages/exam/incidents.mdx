@@ -1,0 +1,45 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+
+**This week at Harbor:** a merchant was told 90 days. The right answer is 180. It could be the model, the harness, a tool or the data.
+
+<Skill id="diagnosis">
+
+**At Harbor,** three engineers offered three theories. The trace settled it in five minutes.
+
+Work from the outside in, and split the problem in half each time:
+
+| Look at | If it is wrong | Layer |
+|---|---|---|
+| The stored source | An old or missing document | Data |
+| What the tool returned | Wrong rows, or a failure that looks like “nothing found” | Tool |
+| The exact request sent to the model | A missing tool, lost history, an unhandled stop | Harness |
+| The answer, given a correct request | Misread or ignored evidence | Model or prompt |
+
+- **Compare.** Same question, other harness: if only one fails, the difference is in the harness.
+- **Repeat.** Replay the recorded input twenty times. “Sometimes” becomes a rate, and you can see whether a fix changes it.
+- **Refusals are a class of their own.** They are not errors and not wrong answers. Log the category, and measure them.
+- In multi-agent runs, **find the first bad hand-over**. Later agents are usually behaving well on bad input.
+
+**What to look for:** the evidence in the question rules layers out. Blaming the model is rarely right when the trace shows that it was given bad data.
+
+</Skill>
+<Skill id="response">
+
+**At Harbor,** the wrong window had been given since the 11:00 release.
+
+1. **Stop the harm.** Roll back, or switch off the one feature. Do this before you understand the cause.
+2. **Find who was affected,** and since when. Tell them.
+3. **Find the cause** in the traces.
+4. **Fix it,** and release the fix the normal way.
+5. **Learn.** Every incident leaves a test that would have caught it, and a change to the system that let it through.
+
+“The model made a mistake” is not a cause you can fix. Models will make mistakes. Ask why nothing caught this one: no test, no check in code, too much access or no alert.
+
+Prepare before you need it: a switch for each capability, a rollback that you have practised, and one named person in charge of each incident. The [postmortem template](repo:labs/templates/postmortem.md) is short on purpose.
+
+**What to look for:** “what comes first?” has one answer. Stop the harm. “What prevents it next time?” is a test or a control, and not a reminder.
+
+</Skill>

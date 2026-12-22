@@ -1,0 +1,69 @@
+---
+layout: ../../layouts/Page.astro
+title: Capstone
+lead: One launch, one incident and one system of your own. Allow a day.
+---
+
+The exam asks for judgement across domains. So does work. This exercise uses everything at once, and the documents you write are ones you can use again in your job.
+
+## Part 1: the launch review (three hours)
+
+Harbor wants to open the agent to 200 engineers and, three months later, to 9,000 merchants. The app in this repository is your starting point. The facts:
+
+- 200 engineers ask about 40 questions a day each. Merchants would add 30,000 a day, with a peak of five times the average.
+- Merchants write in English, Spanish and German. The policy exists only in English.
+- Legal wants all data deleted after 90 days, and an audit trail of approvals kept for seven years.
+- The budget is 15,000 USD a month.
+
+Write these six documents. Each template fits on one page.
+
+| Document | Template | A good answer includes |
+|---|---|---|
+| Architecture decision | [architecture-decision.md](repo:labs/templates/architecture-decision.md) | Two options you rejected, and what would change your mind |
+| Threat model | [threat-model.md](repo:labs/templates/threat-model.md) | What changes when strangers can write to the agent |
+| Evaluation plan | [evaluation-plan.md](repo:labs/templates/evaluation-plan.md) | Spanish and German cases, and a gate with a number |
+| Service objectives | [service-objectives.md](repo:labs/templates/service-objectives.md) | One objective about being right, and not only about being up |
+| Cost forecast | [cost-forecast.md](repo:labs/templates/cost-forecast.md) | The expensive 5% of runs, and what happens at the budget limit |
+| Postmortem | [postmortem.md](repo:labs/templates/postmortem.md) | Written after part 2 |
+
+**Check yourself.** Find these conflicts: a 90-day deletion rule and a seven-year audit trail. A budget, and the peak. A per-reply limit, and no per-user limit. If your documents do not mention one of them, revise.
+
+## Part 2: the incident (45 minutes, with a timer)
+
+It is 14:05 on the day after launch. Read one line at a time, and write down what you do before you read the next.
+
+1. **14:05.** A merchant in Germany writes: “Your assistant says I have 90 days. I refunded on day 100, and now support says it was fine all along?”
+2. **14:09.** Time, errors and cost look normal. The graded sample is at 88%, down from 95%. It is graded once a day.
+3. **14:15.** The last releases: a prompt change yesterday at 17:00, and a German translation of the policy, uploaded by a colleague at 09:30 today.
+4. **14:22.** English questions pass. German ones fail about half the time. Both harnesses do.
+5. **14:30.** The German file is a translation of version 6.4, from last year.
+
+<details>
+<summary>Compare with my notes</summary>
+
+- **At 14:09,** the falling score is enough to declare an incident. Name one person in charge.
+- **At 14:15,** there are two suspects. Both can be undone quickly. Removing the document and rolling back the prompt costs little, and stops the harm sooner than arguing about it.
+- **At 14:22,** the split by language points at the document. Both harnesses fail, so it is not a harness fault.
+- **At 14:30,** the cause is an outdated source. The deeper causes: anyone can upload a policy with no version check, no test was in German, and quality was graded only once a day.
+- **Afterwards,** search the traces for German refund answers since 09:30, and tell those merchants. Add German cases to the gate, and require an owner and a version for each policy.
+
+</details>
+
+Now write the postmortem.
+
+## Part 3: transfer to your own field (half a day)
+
+Take a process you know, outside payments. Rebuild the design for it on two pages. Then score yourself, or better, ask a colleague to.
+
+| Question | 0 | 1 | 2 |
+|---|---|---|---|
+| Is an agent justified? | Assumed | Argued | Compared with a simpler design |
+| Who may see and do what? | In the prompt | Partly in code | Enforced in code, with a test using two users |
+| How do you know that it is right? | It looked good | A test set | A test set from real cases, with a gate |
+| What if a dependency fails? | Not mentioned | Retries | A planned, smaller service |
+| What if someone attacks it? | “Ignore instructions” | Filters | One leg of the trifecta removed |
+| What does a solved case cost? | Price per token | Cost per call | Cost per solved case, with a limit |
+| How do you undo a bad release? | Deploy again | Rollback | Small first release, and a practised rollback |
+| How do you find out that it got worse? | Complaints | Error rate | A quality measure with an alert |
+
+12 or more out of 16 is a design I would be happy to review. Any 0 is worth another hour, whatever the total.

@@ -1,0 +1,58 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+Harbor's platform team asks a fair question: what if we want a different model provider next year? Or want to pause a run for approval and continue it on another server tomorrow?
+
+Deep Agents is a second harness with different strengths. Because tools and events are already separate from the harness, adding it is one file.
+
+<Flow client:visible name="compare" />
+
+## Building the agent
+
+<Code file="backend/app/harness/deep.py" region="agent" />
+
+Compare it with the options in [chapter 3](/build/claude-harness). The ideas match one to one: a system prompt, tools, subagents, a fallback model and saved state. Only the names differ.
+
+## Turning a graph into events
+
+<Code file="backend/app/harness/deep.py" region="run" />
+
+## What really differs
+
+Testing both against the same scripted API showed differences that no feature table mentions:
+
+| When this happens | Claude Agent SDK | Deep Agents |
+|---|---|---|
+| An answer hits the length limit | The harness continues it by itself | Your code gets a stop reason and must act |
+| The model declines | Retries on the fallback model first | Raises `ModelRefusalError` |
+| The API key is wrong | Retries for about three minutes by default | Fails at once |
+| Cost of a reply | Reported in the result | You add it up from token counts and a price table |
+| Where it runs | A separate process per reply | Inside your process |
+| Files and planning | You switch the file tools off | A virtual file system inside the graph's state |
+| Models | Claude | Many providers |
+
+The second row is the kind of thing that causes an incident. If you only test the happy path, the two look the same.
+
+## Break it
+
+In `deep.py`, change `GeneralPurposeSubagentProfile(enabled=False)` to `enabled=True` and run:
+
+```bash
+uv run pytest -k test_model_only_gets_the_tools_it_should
+```
+
+The agent gains a subagent that you did not add. **Frameworks have opinions, and they arrive as defaults.** After every upgrade, check the request that is really sent. Undo the change.
+
+## Decide
+
+Pick with evidence, not taste. Run the same cases through both and compare pass rate, cost and time:
+
+```bash
+uv run python -m evals.run --harness claude --output claude.json
+uv run python -m evals.run --harness deep --output deep.json
+```
+
+This calls the live API and costs money, usually well under a dollar for these ten cases. If the results are close, choose the one that your team can debug at three in the morning.

@@ -1,0 +1,58 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+Harbor is a fictional payments company. Niloy and Marco are support engineers there. Merchants ask them questions all day, and the answers are spread over policies, runbooks and the news.
+
+You will build the agent they use, one failure at a time. Each chapter starts with something going wrong, fixes it with real code from this repository, then breaks it again so you learn to recognise the fault.
+
+<Flow client:visible name="request" />
+
+## Two harnesses, one app
+
+A **harness** is the code around a model that runs the loop: it sends messages, runs tools, keeps history and enforces limits. This app has two, and you can switch between them in the middle of a chat.
+
+<div class="stripe">
+**Claude Agent SDK.** Claude Code packaged as a library. It runs as a separate process and brings sessions, permissions, subagents and context management. Yellow, everywhere on this site.
+</div>
+<div class="stripe deep">
+**Deep Agents.** LangChain's harness, built on LangGraph. It runs inside your Python process, works with other model providers and saves its state after every step. Blue, everywhere on this site.
+</div>
+
+Everything else is shared: tools, database, memory, interface, limits and tests. That is the point of the design. A harness is a choice you may want to change, so it should be replaceable.
+
+## Run it
+
+You need Docker and an [Anthropic API key](https://platform.claude.com/keys/api-keys). Live replies are billed to that key. The app stops each reply at 1 USD.
+
+```bash
+git clone https://github.com/ultrasonex/dual-harness-agent
+cd dual-harness-agent
+cp .env.example .env      # then add ANTHROPIC_API_KEY to .env
+docker compose up --build
+```
+
+Open `http://localhost:8000`, upload the PDF and the two Markdown guides from `samples/harbor`, and ask about the Spanish merchant.
+
+**No key yet?** You can still run the whole test suite. It drives both real SDKs against a scripted stand-in for the Claude API, so it costs nothing.
+
+```bash
+docker compose up -d --wait db
+cd backend && uv run pytest -n 4
+```
+
+## Decide: do you need an agent at all?
+
+| Situation | Build |
+|---|---|
+| One question, one answer, all the facts in the prompt | A single model call |
+| Known steps in a known order | A workflow: your code calls the model at each step |
+| The path depends on what is found along the way | An agent |
+
+Harbor's questions are the third kind. “Can they refund this?” may need one search or four, and nobody knows which until the first result is read. If most of your traffic is the first kind, build that instead: it is cheaper, faster and easier to test.
+
+<div class="stripe bad">
+The user switcher is a demo. Anyone who can open the page can act as Niloy or Marco, so Docker publishes it to your own machine only. [Going to production](/build/production) shows the one function to replace.
+</div>

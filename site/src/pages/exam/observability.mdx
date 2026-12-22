@@ -1,0 +1,57 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+
+**This week at Harbor:** “It feels worse.” Nobody can say what, for whom or since when.
+
+<Skill id="telemetry">
+
+**At Harbor,** some replies took 40 seconds, and the logs had one line for each.
+
+Record one **trace** per reply, with a **span** for each model call, tool call and subagent. For each, keep the time, the status, the tokens, the cost and the versions of the model, prompt and tools. Tag them with tenant and feature, so that totals can be split later.
+
+- **Leave the text out by default.** Prompts and answers hold customer data. In the Agent SDK and Claude Code, [content capture is off](https://code.claude.com/docs/en/monitoring-usage) until you ask for it. If you need it, use it narrowly, redact it and let it expire.
+- **Pass the trace ID on** to the services your tools call, using the standard `traceparent` header.
+- **Watch the watcher.** Exporters fail silently, so alert when data stops arriving. For the same reason, do not use traces as your billing record or audit log.
+
+See [the app's own version](/build/production): about forty lines.
+
+**What to look for:** metrics say that something is wrong. Traces say where. Logs say what happened there.
+
+</Skill>
+<Skill id="alerting">
+
+**At Harbor,** time, errors and cost were all normal while the answers were wrong.
+
+An **indicator** measures something users feel. An **objective** is the target for it. The gap between the target and 100% is the **error budget**.
+
+| Indicator | Example objective at Harbor |
+|---|---|
+| Correct, cited answers in a graded sample | 95% over 7 days |
+| First visible progress | Under 3 seconds for 95% of replies |
+| Replies that end normally | 99% over 7 days |
+
+- **Page a person** when the budget is burning several times too fast and somebody can act. Everything else goes on a dashboard.
+- **Use percentiles.** An average hides the people who wait.
+- **Count refusals, cut-offs and turn limits separately.** They look like success to a web server.
+- **Watch for drift.** Questions change even when your code does not. A rising share of web searches can mean that your documents have gaps.
+
+**What to look for:** an alert that nobody needs to act on is a bad alert, however accurate it is.
+
+</Skill>
+<Skill id="cohorts">
+
+**At Harbor,** 500 traces came in. The average pass rate had slipped from 93% to 85%. In the lab, one group explains most of it.
+
+1. **Sample on purpose.** Keep every failure, refusal and very expensive run, plus a small random share for comparison. This decision is made after the run ends, which is why it is called tail sampling.
+2. **Label** each failure with a type. A model can do this at scale, if you check a sample by hand and read whatever it calls “other”.
+3. **Split** by harness, language, tenant, topic, version and day. Look for the group that stands out.
+4. **Read ten traces** from that group before you believe the label.
+5. **Fix the largest group**, and measure again.
+
+Be careful with causes. Long runs may fail more often because the tasks are harder, not because they are long.
+
+**What to look for:** when an average is steady and someone still sees a problem, split the data.
+
+</Skill>

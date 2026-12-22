@@ -1,0 +1,38 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+Niloy is six messages into a chat and flips the switch. The new harness has never heard of this conversation. The old one stored it in a format that only it understands.
+
+<Flow client:visible name="switching" />
+
+## One source of truth
+
+Each harness keeps a **native session** with everything it needs to resume well. The app keeps its own `messages` table with what a person can see. The native session makes the next reply better. The table is what survives.
+
+<Code file="backend/app/chat.py" region="switch" />
+
+- **Same harness:** resume the native session. Tool results and reasoning are intact.
+- **Other harness:** start a new session, with the visible chat as text.
+
+Tool results and hidden reasoning do not cross over. That is a real loss, and the right one to accept. Translating one vendor's internal format into another's is a permanent maintenance job, and it breaks without warning. Models tie their thinking blocks to the conversation that produced them, so these could not be moved anyway.
+
+The history is cut at 40,000 characters, newest first, and the cut is announced to the model. A silent cut is how an agent forgets a constraint and nobody knows why.
+
+## Break it
+
+In `prepare`, shorten the first line to `resume = conversation["native_session_id"] is not None`, then run:
+
+```bash
+uv run pytest -k test_switching_harness
+```
+
+Now one harness tries to resume the other's session. Both directions fail. Undo the change.
+
+The same problem appears in quieter forms. Upgrading a library, changing the model or editing the system prompt can all make a stored session hard to resume. The answer is the same each time: **keep your own readable record, and be able to rebuild from it.**
+
+## Decide
+
+Offer a switch like this while you compare harnesses, or if customers bring their own model. Once you have chosen, remove the loser. Two of anything is twice the upgrades. The `messages` table is worth keeping either way, because it is also your export, your audit trail and your way out.

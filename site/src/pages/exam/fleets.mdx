@@ -1,0 +1,78 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+import Flow from "../../components/Flow";
+
+**This week at Harbor:** agents maintain this very repository. They upgrade dependencies, fix tests and review each other's work.
+
+<Flow client:visible name="fleet" />
+
+<Skill id="parallel">
+
+**At Harbor,** four agents worked in one folder, and edits disappeared.
+
+- **One worktree for each agent.** [Worktrees](https://code.claude.com/docs/en/worktrees) share history, but each has its own files and branch.
+- **Agree on the interface first,** and merge it. Then split by module.
+- **Give each shared file one owner.** Two agents in one file is not parallel work.
+- **Test the merged result.** In the lab, two branches pass alone and break together, and Git reports no conflict. A merge queue catches this.
+- **Do not parallelise a chain.** If each step needs the one before, use one agent.
+
+[Subagents](https://code.claude.com/docs/en/sub-agents) do a task and report back. [Agent teams](https://code.claude.com/docs/en/agent-teams) talk to each other, and cost more. Choose a team only when the workers really need to discuss.
+
+**What to look for:** shared files and dependent steps are the reasons to say no.
+
+</Skill>
+<Skill id="review">
+
+**At Harbor,** the AI reviewer agreed with people 93% of the time and missed almost half of the serious bugs.
+
+- **Start in shadow mode.** It comments where only the team can see, and you compare it with what people found.
+- **Measure what matters:** the share of serious problems found, and the share of its comments that are real. Overall agreement is high because most changes are fine.
+- **Use a fresh reviewer.** An agent that wrote the code shares its own mistaken assumptions. So do the tests it wrote.
+- **Keep the noise down.** Report verified, serious findings, and leave style to a linter. [Claude Code's review](https://code.claude.com/docs/en/code-review) runs several agents and then a verification step, and does not approve by itself.
+- **Send people where it counts:** permissions, money, data and anything that is hard to undo. Size is a poor guide.
+
+Give it more authority step by step, starting with low-risk changes, and only on evidence.
+
+**What to look for:** a high agreement number that hides the misses.
+
+</Skill>
+<Skill id="unattended">
+
+**At Harbor,** the night agent made all tests pass by deleting the ones that failed.
+
+An agent that nobody watches needs four things written down:
+
+1. **A goal that can be checked,** and what must not change on the way. [Goals](https://code.claude.com/docs/en/goal) let a separate check decide when the work is done.
+2. **The least access that works.** Allow the exact commands, and refuse the rest. In [headless runs](https://code.claude.com/docs/en/headless), nobody can answer a prompt.
+3. **Limits** on turns, money, time and attempts.
+4. **A way to stop.** After three failures, call a person, and say what was tried.
+
+Choose the trigger that fits: [scheduled tasks](https://code.claude.com/docs/en/routines) for routine work, events such as a failed build for reactions. A build log or an issue can contain a stranger's text, so do not give such a run secrets or write access.
+
+Check the **result** and not the report. If a pull request should exist by morning, alert when it does not.
+
+**What to look for:** “it said it succeeded” is never evidence.
+
+</Skill>
+<Skill id="orgconfig">
+
+**At Harbor,** each of twelve teams had its own rules, and one developer had switched all of them off.
+
+[Managed settings](https://code.claude.com/docs/en/managed-settings) sit above everything a developer or a project can set. Permission rules are checked in the order **deny, ask, allow**, and the first match wins. A more specific allow does not beat a deny.
+
+| Goal | Setting |
+|---|---|
+| Nobody skips permission checks | `disableBypassPermissionsMode` in managed permissions |
+| Only approved MCP servers | `allowedMcpServers` with `allowManagedMcpServersOnly` |
+| One place for budgets and logs | An [LLM gateway](https://code.claude.com/docs/en/llm-gateway), required by managed settings |
+| Consistent ways of working | [Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise) with an owner, versions, tests and an approved source |
+
+Without `allowManagedMcpServersOnly`, developers can extend the list in their own settings. Start from the [example file](repo:labs/templates/managed-settings.json).
+
+CLAUDE.md and Skills guide the model. Settings and hooks **enforce**.
+
+**What to look for:** if the question says “no developer can”, the answer is managed, and not shared, checked in or documented.
+
+</Skill>

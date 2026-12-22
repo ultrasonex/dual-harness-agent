@@ -1,0 +1,46 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+“The bank says it is up, but three merchants say it is down.” Checking that takes six searches and a lot of reading. All of it would land in the main conversation, where it costs money on every later turn and distracts the model.
+
+A subagent does the reading somewhere else and brings back a paragraph.
+
+<Flow client:visible name="subagents" />
+
+## It starts empty
+
+The app ships with **no** subagents. Both harnesses can add a general-purpose helper by default, and both are told not to. Open the Agents tab and add one:
+
+| Field | Example | Who reads it |
+|---|---|---|
+| Name | `live-checker` | You, and the main agent |
+| When to use it | Verifies time-sensitive facts, such as outages, with a live search. | **The main agent.** This decides whether it is ever called |
+| Instructions | Search for the claim. Report whether it is true, when it was last confirmed, and link every source. | The subagent |
+| Tools | Search the web with Tavily | Code. Nothing else can be used |
+
+Tavily needs a free `TAVILY_API_KEY` in `.env`. Without one, choose the built-in web search.
+
+## One record, two harnesses
+
+<Code file="backend/app/main.py" region="subagents" />
+
+The same row becomes an `AgentDefinition` in one harness and a dictionary in the other. Look again at `agents` in [chapter 3](/build/claude-harness) and `subagents` in [chapter 9](/build/deep-harness).
+
+Limits are set in code: ten per user, three at once, one level deep. A subagent cannot save memories or create other subagents. Text it returns has passed through the open web, so the main agent treats it as information, not as orders.
+
+## Break it
+
+In `usable_subagents` in `chat.py`, remove `and enabled` from the query, then run:
+
+```bash
+uv run pytest -k test_subagent_is_called
+```
+
+An agent that Niloy switched off still runs. While writing this chapter I found that no test caught this, so I added one. **Breaking your own code on purpose is a good way to find missing tests.** Undo the change.
+
+## Decide
+
+Add a subagent when the work is **separate** (it needs little from the chat), **bulky** (it reads far more than it reports) or needs **different permissions**. Do not add one to make an agent look organised. Every hand-off loses context and adds a call, and the subagent knows only what the main agent remembered to tell it.

@@ -1,0 +1,9 @@
+---
+import Base from "./Base.astro";
+const { frontmatter } = Astro.props;
+---
+<Base title={`${frontmatter.title} | CCDV-P preparation`}>
+  <h1>{frontmatter.title}</h1>
+  <p class="lead">{frontmatter.lead}</p>
+  <div class="prose wide"><slot /></div>
+</Base>

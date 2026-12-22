@@ -1,0 +1,68 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Launch from "../../components/Launch";
+
+The demo works. Two hundred engineers want it on Monday. What is missing?
+
+<Launch client:visible />
+
+## Start with sign-in
+
+Everything else depends on knowing who is asking. Every route already uses one function:
+
+<Code file="backend/app/main.py" region="identity" />
+
+Replace its body with a check of a signed session from your identity provider. Until then, keep the port on your own machine.
+
+## One reply at a time
+
+Two tabs, one chat, two replies writing the same history. The app takes a lease in a single SQL statement, so the check and the claim cannot be separated:
+
+<Code file="backend/app/chat.py" region="lease" />
+
+The lease **expires**. A lock without an expiry turns one crashed server into a chat that is stuck forever.
+
+## See it without reading it
+
+<Code file="backend/app/tracing.py" region="trace" />
+
+One span per reply, one per tool call, nested under the subagent that made it. Prompts and answers are never recorded, so a trace is safe to share when you ask for help. To see them:
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 docker compose --profile tracing up
+```
+
+Then open `http://localhost:16686`.
+
+## Gate changes
+
+A prompt change is a code change. `evals/run.py` asks ten Harbor questions and checks the answers: is the number right, is the page cited, does it admit what it does not know?
+
+<Code file="backend/evals/run.py" region="grade" />
+
+Run it before you change the model, the prompt or the chunk size. Run it for both harnesses. It exits with an error below 90%, so CI can block a merge.
+
+## Break it
+
+In `acquire`, delete `and (running_until is null or running_until < now())` and run:
+
+```bash
+uv run pytest -k test_one_reply_at_a_time
+```
+
+Two replies now run in one chat. Undo the change.
+
+## What to add, and when
+
+| Add | When |
+|---|---|
+| A queue and a limit on simultaneous runs | Before the first busy day. Each Claude reply is its own process |
+| A daily budget per user | Before you publish it to more than one team |
+| Keyword search and reranking | When retrieval tests show the right page is found but ranked low |
+| An approximate vector index | At about 100,000 passages per user |
+| OCR | When people upload scans, and the error message starts to appear in your logs |
+| Kubernetes | When one machine is too small. Not before |
+
+You now have a system you can run, break and explain. The [exam chapters](/exam/architecture) put the same system through eight difficult weeks.

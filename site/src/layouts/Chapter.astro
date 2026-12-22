@@ -1,0 +1,31 @@
+---
+import Base from "./Base.astro";
+import { Quiz } from "../components/Quiz";
+import { drillsFor } from "../data/drills";
+import { CHAPTERS, DOMAINS, SKILLS } from "../data/site";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const slug = Astro.url.pathname.replace(/\/$|\.html$/, "").split("/").at(-1)!;
+const index = CHAPTERS.findIndex((c) => c.slug === slug);
+const chapter = CHAPTERS[index]!;
+const previous = CHAPTERS[index - 1];
+const next = CHAPTERS[index + 1];
+const practice = chapter.skills.flatMap((skill) => drillsFor(skill).slice(0, chapter.skills.length > 1 ? 1 : 2));
+---
+<Base title={`${chapter.title} | Two harnesses, one agent`} description={chapter.problem}>
+  <h1>{chapter.title}</h1>
+  <p class="lead">{chapter.problem}.</p>
+  <div class="prose wide">
+    <slot />
+    <h2>Exam link</h2>
+    <p>This chapter supports {chapter.skills.map((id, i) => {
+      const skill = SKILLS.find((s) => s.id === id)!;
+      const domain = DOMAINS.find((d) => d.id === skill.domain)!;
+      return <>{i > 0 && (i === chapter.skills.length - 1 ? " and " : ", ")}<a href={`${base}/exam/${domain.slug}#${id}`}>{skill.name.toLowerCase()}</a></>;
+    })}.</p>
+    <Quiz client:visible questions={practice} />
+  </div>
+  <nav class="pager" aria-label="Previous and next">
+    {previous ? <a href={`${base}/build/${previous.slug}`}>Previous: {previous.title}</a> : <span />}
+    {next ? <a href={`${base}/build/${next.slug}`}>Next: {next.title}</a> : <a href={`${base}/exam/architecture`}>Next: Exam preparation</a>}
+  </nav>
+</Base>

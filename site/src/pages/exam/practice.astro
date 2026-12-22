@@ -1,0 +1,11 @@
+---
+import Base from "../../layouts/Base.astro";
+import Practice from "../../components/Practice";
+import { GUIDE } from "../../data/site";
+---
+<Base title="Practice exam | CCDV-P preparation">
+  <h1>Practice exam</h1>
+  <p class="lead">Sixty original questions, split across the eight domains like the official exam, in 120 minutes.</p>
+  <p>The live exam has 70 items, of which 60 count. You pass with 720 on a scale from 100 to 1,000. This page shows a percentage, because the way that Anthropic converts answers into that scale is not public. See the <a href={GUIDE}>official guide</a>.</p>
+  <div class="wide"><Practice client:load /></div>
+</Base>

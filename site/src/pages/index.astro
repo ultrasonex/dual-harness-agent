@@ -1,0 +1,24 @@
+---
+import Base from "../layouts/Base.astro";
+import Flow from "../components/Flow";
+import { CHAPTERS, DOMAINS, REPO } from "../data/site";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<Base title="Two harnesses, one agent">
+  <div class="hero wide">
+    <h1>Build one agent. Run it on two harnesses.</h1>
+    <p class="lead" style="max-width: 55ch">Niloy works on the support desk at Harbor, a fictional payments company. You will build the agent that answers Niloy's questions, break it on purpose, and learn to run it like a professional.</p>
+    <div class="cta">
+      <a class="a" href={`${base}/build/overview`}>Start building</a>
+      <a class="b" href={`${base}/exam/architecture`}>Prepare for CCDV-P</a>
+    </div>
+  </div>
+  <Flow client:load name="request" />
+  <p>Yellow is always the Claude Agent SDK. Blue is always Deep Agents, from LangChain. Everything else is shared: tools, documents, memory, subagents and tests.</p>
+  <h2>Build the agent</h2>
+  <p>Each chapter starts with something going wrong at Harbor. You see the idea move, read the real code, break it and decide when to use it at work. The <a href={REPO}>complete app</a> runs on your machine with Docker.</p>
+  <ol class="toc">{CHAPTERS.map((c, i) => <li><span>{i}</span><div><a href={`${base}/build/${c.slug}`}>{c.title}</a><small>{c.problem}</small></div></li>)}</ol>
+  <h2>Prepare for CCDV-P</h2>
+  <p>The same agent is now live, and each exam domain is a week of running it. All 25 skills in the official guide have a scenario, a lab and four drills. Nobody can promise a pass, and the exam expects real experience. The labs and the <a href={`${base}/exam/capstone`}>capstone</a> give you some.</p>
+  <ol class="toc">{DOMAINS.map((d, i) => <li><span>{i + 1}</span><div><a href={`${base}/exam/${d.slug}`}>{d.title}</a><small>{d.weight}% of the exam</small></div></li>)}</ol>
+</Base>

@@ -1,0 +1,82 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+
+**This week at Harbor:** Black Friday. Traffic is ten times higher, a model upgrade is due, and merchants quote error codes that the agent cannot find.
+
+<Skill id="resilience">
+
+**At Harbor,** the dashboard was green while some merchants received empty replies. The model had declined, and a refusal is HTTP 200.
+
+| Signal | Retry the same request? | Do this |
+|---|---|---|
+| 429 with `retry-after` | Yes, after that time | Back off with jitter |
+| 429 for a spending cap | No | Alert a person |
+| 500 or 529 | Yes, a few times | Back off, then fall back |
+| 400 or 401 | No | Fix the request or the key |
+| `refusal` | No | [Fall back to another model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) and count it separately |
+| `max_tokens` | No | Continue, or raise the limit |
+| `model_context_window_exceeded` | No | Compact, then continue |
+
+For a dependency that stays down, add a **circuit breaker**: stop calling, say so, and test now and then. Then **degrade** on purpose. Harbor's agent without web search still answers policy questions.
+
+A second platform is a fallback only if you have checked that your features exist there and have practised the switch. Workers and subagents need their own fallback too.
+
+**What to look for:** which layer reported the problem. The status code, the stop reason and the content are three different places.
+
+</Skill>
+<Skill id="throughput">
+
+**At Harbor,** one merchant's bulk import made everyone else wait.
+
+First find **the constraint that binds**. Work out each ceiling in the same unit, such as replies per minute, and look only at the lowest. Buying quota does nothing if memory runs out first.
+
+- [Rate limits](https://platform.claude.com/docs/en/api/rate-limits) are counted in requests, input tokens and output tokens. **Cache reads do not count towards input**, so caching raises your ceiling as well as cutting your bill. A high `max_tokens` costs nothing here: only generated tokens count.
+- Growing very quickly can hit a separate **ramp limit**. Raise traffic in steps.
+- **Queue** work when it arrives faster than you can serve it, limit the queue's length, and tell users where they are.
+- **Share fairly.** Give each tenant a quota, and keep bulk work out of the interactive lane.
+- **Batch** what nobody is waiting for. It is half the price with separate limits, and results are matched by `custom_id`, never by position.
+
+**What to look for:** “everyone else waits” is fairness. “Results by morning” is a batch. “Same text in every request” is caching.
+
+</Skill>
+<Skill id="change">
+
+**At Harbor,** a tool's description changed on somebody else's server, and the agent behaved differently that afternoon.
+
+Four things change behaviour: the model, the prompt, the tools and the data. Version all four, and record the versions with every reply. Then each release follows the same path:
+
+1. Read the [migration guide](https://platform.claude.com/docs/en/about-claude/models/migration-guide) or the change log.
+2. Run the evaluation set on the old and the new version.
+3. Release to a small share, and compare quality and cost.
+4. Keep the way back to one step, and practise it.
+
+For **remote MCP servers**: authenticate each user with a short-lived token that the server checks. Add a new version next to the old one, move clients over, and remove the old one when its use reaches zero. Pin the definitions you reviewed. A **gateway** gives many agents one place for sign-in, permissions and logs. The servers should still check for themselves.
+
+**What to look for:** answers that release to everyone at once, or that have no way back, are nearly always wrong.
+
+</Skill>
+<Skill id="retrieval">
+
+**At Harbor,** “HB-20418” found nothing useful, although the answer was in the index. The lab measures why.
+
+Find the stage that failed before you choose a fix:
+
+| Check | If it fails |
+|---|---|
+| Is the right text in the index, and current? | Fix the data |
+| Is it cut so that it makes sense alone? | Add headings and context to chunks |
+| Is it among the first 50 results? | Add keyword search, or better embeddings |
+| Is it among the few that the model sees? | Rerank |
+| Did the model use it correctly? | Fix the prompt, or ask for quotes first |
+
+In the lab, meaning alone ranks HB-20418's entry 38th of 60. Keywords put it first. On the prose policy, adding keywords makes the ranking slightly **worse**, and a reranker helps. So measure on your own questions before you add a stage.
+
+**Search or index?** An agent with search tools reads live data and suits code and fast-changing sources. An index suits large collections of prose and answers faster. Many systems use both.
+
+Let the agent say “the documents do not cover this”. [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) guarantee that a quote exists in the source, but they cannot be combined with structured outputs.
+
+**What to look for:** the question usually tells you the rank of the right passage. That is the clue to the stage.
+
+</Skill>

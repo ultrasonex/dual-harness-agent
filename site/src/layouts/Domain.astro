@@ -1,0 +1,26 @@
+---
+import Base from "./Base.astro";
+import LabDone from "../components/LabDone";
+import { DOMAINS, REPO, SKILLS } from "../data/site";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const slug = Astro.url.pathname.replace(/\/$|\.html$/, "").split("/").at(-1)!;
+const index = DOMAINS.findIndex((d) => d.slug === slug);
+const domain = DOMAINS[index]!;
+const next = DOMAINS[index + 1];
+---
+<Base title={`${domain.title} | CCDV-P preparation`}>
+  <h1>{domain.title}</h1>
+  <p class="lead">Exam domain {index + 1}, {domain.weight}% of the score. It covers {SKILLS.filter((s) => s.domain === domain.id).map((s, i, all) => <>{i > 0 && (i === all.length - 1 ? " and " : ", ")}<a href={`#${s.id}`}>{s.name.toLowerCase()}</a></>)}.</p>
+  <div class="prose wide">
+    <slot />
+    <h2>Lab</h2>
+    <p>From the <code>backend</code> folder, run this lab on Harbor's data. It needs no API key unless its output says otherwise.</p>
+    <pre><code>uv run python ../labs/{domain.lab}</code></pre>
+    <p><a href={`${REPO}/blob/main/labs/${domain.lab}`}>Read the lab's code</a> and the tasks at the top of the file. Mark it done once you can explain the result.</p>
+    <LabDone client:load domain={domain.id} />
+  </div>
+  <nav class="pager" aria-label="Next">
+    <a href={`${base}/exam/readiness`}>Readiness tracker</a>
+    {next ? <a href={`${base}/exam/${next.slug}`}>Next: {next.title}</a> : <a href={`${base}/exam/practice`}>Next: Practice exam</a>}
+  </nav>
+</Base>

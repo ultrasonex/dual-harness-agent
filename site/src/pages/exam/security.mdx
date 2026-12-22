@@ -1,0 +1,63 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+import Flow from "../../components/Flow";
+
+**This week at Harbor:** a merchant uploads a letter. Part of it is written for the agent and not for people.
+
+<Flow client:visible name="injection" />
+
+<Skill id="guardrails">
+
+**At Harbor,** the first idea was a stronger prompt. The second was a rule in code.
+
+| Kind of rule | Where it belongs | Example |
+|---|---|---|
+| Exact | Code, in the tool, before the effect | A refund cannot exceed the payment |
+| Needs a person | Code that pauses for approval | Refunds above 1,000 EUR |
+| Fuzzy | A classifier or a model check, with a threshold | Is this message abusive? |
+| Style | The prompt | Answer in the user's language |
+
+- **Layer them.** Check the input, limit the tools, check the action, check the output. Each will miss something.
+- **Tune with both errors in view.** A filter that stops every attack and blocks 6% of honest merchants has a cost too.
+- **Decide what happens when a guard is down.** Money should stop (fail closed). A question about a public policy can continue (fail open).
+- **Watch the order.** Checking a streamed answer after the user has read it protects nobody.
+- **Do not ask for approval of everything.** People start clicking yes.
+
+**What to look for:** “must never” means code. “Should usually” can be a prompt.
+
+</Skill>
+<Skill id="threats">
+
+**At Harbor,** the letter asked the agent to look up a competitor and put the result in a web search.
+
+An agent becomes dangerous when it has all three of these at once, often called the **lethal trifecta**: private data, untrusted content and a way to send data out. Remove one, and the attack has nowhere to go. No model reliably resists every injection, so design as if it could be hijacked.
+
+- Put outside text **only in tool results**, encoded and labelled with its source. [Never put it in the system prompt](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks).
+- Bind identity in code. Harbor's search tool cannot name another user, so a hijacked model gains nothing.
+- Treat **memory** as an attack surface. Text that is saved today gives orders tomorrow.
+- Review **MCP servers** as you would any dependency. Their descriptions enter your prompt, and their code sees your data.
+- **Red-team with people who adapt.** A fixed list of attacks is a regression test and not proof.
+
+Two references are worth knowing by purpose. The [OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/) lists technical weaknesses for engineers. The [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework), with its generative AI profile, helps an organisation govern, map, measure and manage risk.
+
+**What to look for:** answers that remove a capability beat answers that ask the model to resist.
+
+</Skill>
+<Skill id="identity">
+
+**At Harbor,** the CI job had used the same API key for two years, and three people who knew it had left.
+
+<Flow client:visible name="wif" />
+
+- **Prefer no stored secret.** [Workload identity federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) exchanges a token from your own platform for a short-lived Claude token. Keep the rule narrow: one repository and one branch. A broad rule lets a stranger's pull request in.
+- **An old key wins silently.** If `ANTHROPIC_API_KEY` is still set, it is used before federation.
+- **Pass the user's identity through** to every system the agent touches. An agent should never see more than the person it works for.
+- **Separate environments** with workspaces that have their own limits.
+- **Keep an audit log** that is written by code, append-only and separate from traces. Record who asked, what was done, who approved it and when.
+- **If a key leaks,** revoke it first. Deleting the commit does not help.
+
+**What to look for:** the shortest-lived and narrowest credential that still does the job.
+
+</Skill>

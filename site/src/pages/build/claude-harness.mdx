@@ -1,0 +1,52 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Reach from "../../components/Reach";
+
+The Claude Agent SDK is Claude Code as a library. Out of the box it can read files, edit them and run shell commands. That is right for a coding tool and wrong for a support desk.
+
+So the first job is to take things away.
+
+<Reach client:visible />
+
+## Availability and permission are different
+
+<Code file="backend/app/harness/claude.py" region="options" />
+
+Read these four settings together:
+
+- **`tools`** decides which built-in tools **exist**. A tool that does not exist cannot be talked into running.
+- **`allowed_tools`** decides which tools run **without asking**.
+- **`permission_mode="dontAsk"`** refuses whatever is left. Nobody is sitting at the server to click “allow”.
+- **`setting_sources=[]`** ignores settings files in the working folder. Without it, a planted `.claude/settings.json` could run commands at start-up.
+
+Setting only `allowed_tools` is a common mistake. It pre-approves tools. It does not remove the others.
+
+## One process per reply
+
+The SDK starts a `claude` process for each reply and talks to it over a pipe. That has three effects:
+
+- **Memory.** Plan for up to about 1 GB for each simultaneous reply. This is why the Compose file sets `mem_limit`.
+- **Isolation.** Each run gets its own temporary config folder and each user their own working folder.
+- **State.** Transcripts are written to local disk, which disappears with the container.
+
+The last one needs work. A `SessionStore` mirrors the transcript to Postgres so any server can resume it:
+
+<Code file="backend/app/session_store.py" region="store" />
+
+The SDK ships a conformance suite for stores, and the tests run it. If you write an adapter for someone else's interface, look for their tests before writing your own.
+
+## Break it
+
+In `build_options`, change `tools=["WebSearch"]` to `tools=["WebSearch", "Bash"]`, then run:
+
+```bash
+uv run pytest -k test_model_only_gets_the_tools_it_should
+```
+
+It fails for the Claude harness. The test looks at the request that was really sent to the API, not at your options object. **Test the boundary, not the configuration.** Undo the change.
+
+## Decide
+
+Choose this harness when you want Claude Code's behaviour, sessions, hooks and permissions, and you use Claude models. If you do not want to run the loop yourself at all, [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) hosts the loop and the sandbox. If you need only one or two simple tools, the plain API is lighter than either.

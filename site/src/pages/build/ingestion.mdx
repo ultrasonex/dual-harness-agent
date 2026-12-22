@@ -1,0 +1,50 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Chunker from "../../components/Chunker";
+
+You could paste Harbor's whole refund policy into every request. For one 11-page file that is a reasonable plan, and with prompt caching a cheap one. Harbor has hundreds of files, so the agent needs a way to fetch only the part that matters.
+
+That means cutting documents into passages. Where you cut decides what can be found.
+
+<Chunker client:visible />
+
+Move the size down to about 300 and watch the refund table. When it splits, a search can return “180 days” without the row that says “European Union”. Nothing fails. The agent just becomes confidently wrong.
+
+## Four steps
+
+**1. Extract.** Keep page numbers, because citations need them. Fail clearly when there is no text: a scanned PDF looks fine to a person and empty to a program.
+
+<Code file="backend/app/documents.py" region="extract" />
+
+**2. Cut.** Prefer a paragraph break, then a sentence, then a word. Overlap repeats a little text, so an idea that crosses a boundary survives whole on at least one side.
+
+<Code file="backend/app/documents.py" region="chunk" />
+
+**3 and 4. Embed and store,** in one transaction. If anything fails, the document is not there at all. A half-indexed document is worse than a missing one, because searches quietly miss the other half.
+
+<Code file="backend/app/documents.py" region="ingest" />
+
+The embedding model runs on your own machine, so documents are not sent to an embedding service. Passages that match a question **are** sent to Claude, because it has to read them to answer.
+
+## Break it
+
+In `chunk`, change `start = end - overlap` to `start = end` and run:
+
+```bash
+uv run pytest -k test_chunks_cover_the_text_and_overlap
+```
+
+It fails, because neighbouring chunks no longer share text. Ask yourself how you would have noticed in production. The honest answer is that you would not, until a merchant got a wrong date. That is what [retrieval evaluation](/exam/evaluation#evals) is for. Undo the change.
+
+## Decide
+
+| Your documents | Start with |
+|---|---|
+| Few and short, under about 200,000 tokens in total | No retrieval. Put them in the prompt and cache it |
+| Prose: policies, guides | Paragraph-aware chunks of 800 to 1,500 characters |
+| Tables and legal text | Structure-aware chunks. Repeat the heading and column names in each one |
+| Code, or data that changes every minute | Let the agent search the live source with a tool |
+
+The 11-page policy here fits one chunk per page. That is luck, not design. The sliders use pages 2 to 5 joined together, to show what happens to longer text.

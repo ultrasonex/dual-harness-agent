@@ -1,0 +1,51 @@
+---
+layout: ../../layouts/Domain.astro
+---
+import Skill from "../../components/Skill.astro";
+
+**This week at Harbor:** the bill tripled, and someone in finance would like a word.
+
+<Skill id="cost">
+
+**At Harbor,** one line put the current time at the top of the system prompt. No cached prefix ever matched again.
+
+Work in this order. The first group costs no quality:
+
+1. **Cache.** The prefix must be identical, in the order tools, system, messages. Put stable text first and changing text last. If the hit rate drops, compare two requests and [find the first difference](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics).
+2. **Send less.** Trim tool results, retrieve fewer passages, drop unused tools.
+3. **Batch** what can wait, at half the price.
+
+Then come the trades. Measure each one:
+
+4. **Lower the effort** for simple steps.
+5. **Use a smaller model** where it passes the same tests.
+6. **Route.** Cheap first, strong when needed. This works only if you can tell that the cheap answer failed.
+
+Caching numbers worth knowing, from the [official page](https://platform.claude.com/docs/en/build-with-claude/prompt-caching): a five-minute write costs 1.25 times the input price and a one-hour write 2 times. Reads cost a tenth of the input price, or less on some current models. There are at most four breakpoints, and very short prompts are not cached.
+
+Judge **cost per solved case**, including retries and human time. Set a limit per run and per user. Forecast with the spread and not only the average, because a few long runs carry much of the bill.
+
+**What to look for:** a cheaper call that fails more often is usually the expensive option.
+
+</Skill>
+<Skill id="latency">
+
+**At Harbor,** “slow” meant nine seconds of silence followed by two seconds of text.
+
+Measure two numbers: **time to first token**, which people feel, and **total time**. Then see where each one goes.
+
+| Where the time goes | What helps |
+|---|---|
+| Before the first word: thinking and tool turns | Lower effort, fewer turns, show progress |
+| Tools that run one after another | Run independent ones together |
+| Reading a long prompt | Caching. Warm it before people arrive |
+| Writing the answer | A shorter answer, or a faster model |
+| It is simply long | Stream it |
+
+Streaming changes how the wait feels, not how long it is. For a voice assistant, say something true at once (“Let me check your booking”), then do the work.
+
+Get the quality right first, then the speed. It is easy to make a wrong answer fast.
+
+**What to look for:** the question gives you timings. Work on the largest one, and check that the fix touches it.
+
+</Skill>

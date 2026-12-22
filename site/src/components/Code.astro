@@ -1,0 +1,14 @@
+---
+/** Shows a named region of the app's real source, so the tutorial cannot drift from the code. */
+import { readFileSync } from "node:fs";
+import { Code } from "astro:components";
+import { REPO } from "../data/site";
+const { file, region, lang = file.split(".").pop() } = Astro.props;
+const lines = readFileSync(new URL(`../${file}`, `file://${process.cwd()}/`), "utf8").split("\n");
+const start = lines.findIndex((l) => l.trim().endsWith(`region: ${region}`) && !l.includes("endregion"));
+const length = lines.slice(start + 1).findIndex((l) => l.includes("endregion"));
+if (start < 0 || length < 0) throw new Error(`No region "${region}" in ${file}`);
+const code = lines.slice(start + 1, start + 1 + length).join("\n").trimEnd();
+---
+<p class="file"><a href={`${REPO}/blob/main/${file}#L${start + 2}-L${start + 1 + length}`}>{file}</a></p>
+<Code code={code} lang={lang} themes={{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" }} defaultColor="light-dark()" />

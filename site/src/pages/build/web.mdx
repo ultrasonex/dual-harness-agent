@@ -1,0 +1,46 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import WebDecision from "../../components/WebDecision";
+
+“Payouts to Banco Norte are failing. Is the bank down?” No runbook can know. But if the agent searches the web for everything, it will answer refund questions from someone's blog.
+
+The rule is: own documents first, then the web when they do not answer or when the question depends on today.
+
+<WebDecision client:visible />
+
+## Where the rule lives
+
+<Code file="backend/app/harness/base.py" region="prompt" />
+
+This is a prompt, so it is a strong habit and not a guarantee. That is acceptable here, because the cost of breaking it is a wasted search. For anything where breaking the rule does real harm, use code.
+
+Look at the sentence about never putting names or document text in a web search. A search query is a message to an outside company. It is also a way for data to leave. The prompt lowers the risk, and [the security chapter](/exam/security#threats) shows why it cannot remove it.
+
+## Two ways to search
+
+| | Built-in web search | Tavily |
+|---|---|---|
+| Runs on | Anthropic's servers | Tavily's servers, called from your code |
+| Needs | Your existing API key | `TAVILY_API_KEY` |
+| Sees the results first | The model | Your code, so you can filter or log them |
+| In this app | Always available to the main agent | Only for [subagents you add](/build/subagents) |
+
+Both return untrusted text. A web page can contain instructions, just like an uploaded letter can. The tool description says so, and the system prompt says to report such text and not to act on it.
+
+## Break it
+
+In `backend/app/tools.py`, change `if response.is_error:` to `if False:` and run:
+
+```bash
+uv run pytest -k test_tavily
+```
+
+The test fails, because an outage no longer produces a clear error. In a live chat, the model would get a confusing `KeyError`, or nothing at all. **A tool that fails must say that it failed.** Otherwise the model reads “no results” as “no outage”. Undo the change.
+
+## Decide
+
+- **Documents only:** regulated answers, where only approved text may be used.
+- **Documents, then web:** support work like Harbor's.
+- **Web from approved sites only:** the best default for production. Limit the domains in the tool, so the model cannot be sent anywhere else.

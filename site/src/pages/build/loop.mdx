@@ -1,0 +1,64 @@
+---
+layout: ../../layouts/Chapter.astro
+---
+import Code from "../../components/Code.astro";
+import Flow from "../../components/Flow";
+
+Ask a model “Can a Spanish merchant refund a payment from 150 days ago?” with no tools and it will answer. The answer may be 90 days, which was right until October. It sounds the same whether it is true or not.
+
+An agent can look first. The mechanism is small: call the model in a loop, and let it ask for tools until it stops asking.
+
+<Flow client:visible name="loop" />
+
+## The whole idea in fifteen lines
+
+You will not ship this version, because the harnesses do it better. Write it once anyway. Every agent framework is this loop with more care around it.
+
+```python
+messages = [{"role": "user", "content": question}]
+while True:
+    reply = client.messages.create(
+        model="claude-opus-5-6", max_tokens=16_000, tools=TOOLS, messages=messages)
+    messages.append({"role": "assistant", "content": reply.content})
+    if reply.stop_reason != "tool_use":
+        break
+    messages.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": call.id, "content": run(call.name, call.input)}
+        for call in reply.content if call.type == "tool_use"]})
+```
+
+Three things to notice:
+
+- **The model never runs anything.** It returns a request. Your code decides.
+- **The API has no memory.** Every request resends the full history. Send the assistant's content back exactly as it came, including thinking blocks.
+- **`stop_reason` drives everything.** The loop above treats every stop except `tool_use` as success, and that is its bug.
+
+## Stops are not all the same
+
+| `stop_reason` | Meaning | What to do |
+|---|---|---|
+| `end_turn` | Finished | Use the answer |
+| `tool_use` | Wants a tool | Run it and continue |
+| `pause_turn` | A server tool, such as web search, reached its own loop limit | Send the reply back unchanged to continue |
+| `max_tokens` | Cut off | Raise the limit or continue. Never treat it as complete |
+| `model_context_window_exceeded` | No room left | Compact or start again |
+| `refusal` | Declined. This is HTTP 200, not an error | Fall back or tell the user. The same request to the same model usually fails again |
+
+The app gives each one a name, so the caller can act on it and the user can read it:
+
+<Code file="backend/app/harness/base.py" region="classify" />
+
+## Break it
+
+Give the agent one turn instead of twenty-five:
+
+```bash
+cd backend
+MAX_TURNS=1 uv run pytest -k test_answers_from_documents
+```
+
+The Claude version fails, because one turn is enough to ask for a search and not enough to use the result. Deep Agents still passes: its limit counts graph steps, so the app allows eight per turn. **The same setting can mean different things in different harnesses.** Check what a limit counts before you rely on it.
+
+## Decide
+
+Write your own loop when you need full control of every step or have one simple tool. Use a harness once you need any two of these: sessions, streaming, subagents, permissions, long conversations. Always set a limit on turns **and** on money. A loop without limits is a bill without limits.

@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+dist/
+.astro/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo

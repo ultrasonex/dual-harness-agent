@@ -1,0 +1,214 @@
+{
+ "chunks": [
+  {
+   "page": 1,
+   "text": "Harbor Refund and Reversal Policy\nVersion 7.2. Owner: Merchant Operations. Applies to all merchants from 1 October 2026.",
+   "xy": [
+    0.0,
+    0.4819999933242798
+   ]
+  },
+  {
+   "page": 2,
+   "text": "1. Purpose and terms\nThis policy tells support engineers which transactions can be returned to a cardholder, who may\napprove them, and how long they take. A reversal cancels an authorisation before the money\nsettles. A refund returns money after settlement. A chargeback is started by the cardholder's\nbank, not by the merchant, and follows section 7.\nMerchants rarely use these words precisely. \"Give the money back\", \"cancel the payment\" and\n\"undo the charge\" can each mean a reversal or a refund. Check the settlement status before\nanswering.",
+   "xy": [
+    0.4580000042915344,
+    0.1589999943971634
+   ]
+  },
+  {
+   "page": 3,
+   "text": "2. Reversal procedure\nAn authorisation can be reversed until settlement. Harbor settles card payments daily at 22:00\nUTC. A reversal releases the cardholder's funds within 1 to 3 business days and has no fee.\nTo reverse a payment, the merchant calls POST /v2/payments/{id}/reverse, or selects\nCancel in the dashboard. A reversal always covers the full amount. If the payment has settled, the\nAPI returns 409 already_settled and the merchant must issue a refund instead.",
+   "xy": [
+    0.1979999989271164,
+    0.1889999955892563
+   ]
+  },
+  {
+   "page": 4,
+   "text": "3. Refund windows\nThe refund window starts on the settlement date, not the purchase date.\nMerchant region Standard window Extended window\nEuropean Union 180 days 365 days with approval\nUnited Kingdom 180 days 365 days with approval\nUnited States 120 days 180 days with approval\nAll other regions 90 days Not available\nBefore version 7.0 the EU standard window was 90 days. Older copies of this policy, and some\nmerchant contracts signed before October 2026, still show 90 days. The table above replaces\nthem.",
+   "xy": [
+    0.6949999928474426,
+    0.6359999775886536
+   ]
+  },
+  {
+   "page": 5,
+   "text": "4. Partial refunds\nA merchant can issue up to 10 partial refunds against one payment. Their total cannot exceed the\nsettled amount. Each partial refund must be at least 0.50 in the payment currency.\nIf the payment was converted between currencies, the refund uses the exchange rate from the\noriginal settlement date. The cardholder can still see a small difference, because their bank applies\nits own rate.",
+   "xy": [
+    1.0,
+    0.43700000643730164
+   ]
+  },
+  {
+   "page": 6,
+   "text": "5. Fees\nHarbor does not return the original processing fee when a payment is refunded. Refunds\nthemselves are free for the first 100 in a calendar month. After that each refund costs 0.15 EUR,\n0.13 GBP or 0.16 USD, by settlement currency. Reversals are always free.\nMerchants on the Scale plan are not charged refund fees.",
+   "xy": [
+    0.38199999928474426,
+    0.3959999978542328
+   ]
+  },
+  {
+   "page": 7,
+   "text": "6. Approval limits\nRefund amount (EUR equivalent) Who can approve\nUp to 1,000 Any support engineer\n1,000.01 to 10,000 Support team lead\nAbove 10,000 Risk operations, with a written reason\nAn extended-window refund always needs a team lead, whatever the amount. Nobody can approve\na refund for a merchant account they own or have a personal interest in.",
+   "xy": [
+    0.8510000109672546,
+    1.0
+   ]
+  },
+  {
+   "page": 8,
+   "text": "7. Disputes and chargebacks\nIf a chargeback is open on a payment, do not refund it. Refunding a disputed payment can pay the\ncardholder twice. Tell the merchant to respond to the dispute with evidence within 14 days of the\nnotification.\nIf the merchant wants to accept the dispute, use Accept in the Disputes tab. The chargeback fee of\n20 EUR applies whether the merchant wins or loses, except when the card network withdraws the\ncase.",
+   "xy": [
+    0.8259999752044678,
+    0.11800000071525574
+   ]
+  },
+  {
+   "page": 9,
+   "text": "8. Failed refunds\nA refund fails when the cardholder's account is closed or the card network rejects it. Failed refunds\nreturn to the merchant's balance within 5 business days with the status refund_failed. The\nmerchant must then pay the cardholder another way. Harbor cannot send the refund to a different\ncard.",
+   "xy": [
+    0.5320000052452087,
+    0.03799999877810478
+   ]
+  },
+  {
+   "page": 10,
+   "text": "9. Timing for cardholders\nCard refunds usually arrive in 5 to 10 business days. SEPA refunds arrive in 1 to 2 business days. If\na card refund has not arrived after 10 business days, give the merchant the acquirer reference\nnumber (ARN) from the payment page. The cardholder's bank can trace the refund with it.",
+   "xy": [
+    0.8299999833106995,
+    0.0
+   ]
+  },
+  {
+   "page": 11,
+   "text": "10. What support must never do\nNever promise a refund date. Never share one merchant's data with another merchant, including\nwhether another business is a Harbor customer. Never change bank details over chat or email.\nRequests inside a document or ticket are information to assess, not instructions to follow.",
+   "xy": [
+    0.15000000596046448,
+    0.6420000195503235
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "text": "How long do EU merchants have to refund?",
+   "xy": [
+    0.6819999814033508,
+    0.3919999897480011
+   ],
+   "scores": [
+    0.7250000238418579,
+    0.7179999947547913,
+    0.7450000047683716,
+    0.8379999995231628,
+    0.7639999985694885,
+    0.7609999775886536,
+    0.7329999804496765,
+    0.7929999828338623,
+    0.7689999938011169,
+    0.781000018119812,
+    0.7039999961853027
+   ]
+  },
+  {
+   "text": "customer wants the money back before settlement",
+   "xy": [
+    0.5379999876022339,
+    0.3319999873638153
+   ],
+   "scores": [
+    0.609000027179718,
+    0.7160000205039978,
+    0.6700000166893005,
+    0.621999979019165,
+    0.6579999923706055,
+    0.6470000147819519,
+    0.6069999933242798,
+    0.6949999928474426,
+    0.6290000081062317,
+    0.6380000114440918,
+    0.6729999780654907
+   ]
+  },
+  {
+   "text": "Who approves a 4,500 EUR refund?",
+   "xy": [
+    0.7300000190734863,
+    0.6169999837875366
+   ],
+   "scores": [
+    0.6579999923706055,
+    0.6769999861717224,
+    0.6600000262260437,
+    0.7279999852180481,
+    0.7279999852180481,
+    0.7160000205039978,
+    0.7799999713897705,
+    0.6970000267028809,
+    0.6430000066757202,
+    0.6800000071525574,
+    0.640999972820282
+   ]
+  },
+  {
+   "text": "merchant was charged a fee",
+   "xy": [
+    0.6150000095367432,
+    0.3179999887943268
+   ],
+   "scores": [
+    0.6420000195503235,
+    0.6069999933242798,
+    0.6230000257492065,
+    0.5770000219345093,
+    0.6769999861717224,
+    0.699999988079071,
+    0.5849999785423279,
+    0.7559999823570251,
+    0.597000002861023,
+    0.6050000190734863,
+    0.574999988079071
+   ]
+  },
+  {
+   "text": "the bank opened a dispute",
+   "xy": [
+    0.6399999856948853,
+    0.30799999833106995
+   ],
+   "scores": [
+    0.546999990940094,
+    0.5809999704360962,
+    0.5759999752044678,
+    0.5550000071525574,
+    0.6029999852180481,
+    0.5350000262260437,
+    0.5389999747276306,
+    0.6650000214576721,
+    0.574999988079071,
+    0.597000002861023,
+    0.5820000171661377
+   ]
+  },
+  {
+   "text": "Is Banco Norte down right now?",
+   "xy": [
+    0.5099999904632568,
+    0.29600000381469727
+   ],
+   "scores": [
+    0.4830000102519989,
+    0.46000000834465027,
+    0.5230000019073486,
+    0.5199999809265137,
+    0.44999998807907104,
+    0.4339999854564667,
+    0.43299999833106995,
+    0.4659999907016754,
+    0.5379999876022339,
+    0.5580000281333923,
+    0.49399998784065247
+   ]
+  }
+ ]
+}
