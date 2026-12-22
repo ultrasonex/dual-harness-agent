@@ -130,15 +130,15 @@ async def run_turn(conversation: dict, user: dict, harness: str, message: str, e
         emit({"type": "error", "kind": status, "message": str(error(status))})
     finally:
         trace.finish(status, cost)
-        await execute(
-            """insert into messages (conversation_id, role, content, harness, steps, status, cost_usd)
-               values (%s, 'assistant', %s, %s, %s, %s, %s)""",
-            conversation["id"], text, harness, Json(list(steps.values())), status, cost,
-        )
+        # One statement, so a saved reply always means a free chat, even after a crash.
         # An interrupted native session may be half written. Drop it; the next turn is seeded from messages.
         await execute(
-            """update conversations set harness = %s, native_session_id = %s, running_until = null,
+            """with saved as (
+                 insert into messages (conversation_id, role, content, harness, steps, status, cost_usd)
+                 values (%s, 'assistant', %s, %s, %s, %s, %s))
+               update conversations set harness = %s, native_session_id = %s, running_until = null,
                       last_activity = now() where id = %s""",
+            conversation["id"], text, harness, Json(list(steps.values())), status, cost,
             harness, turn.session_id if completed else None, conversation["id"],
         )
         if turn and not completed:
