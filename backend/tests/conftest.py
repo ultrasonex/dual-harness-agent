@@ -8,6 +8,7 @@ SERVER = "postgresql://agent:agent@127.0.0.1:5433"
 os.environ["DATABASE_URL"] = f"{SERVER}/agent_test_{WORKER}"
 os.environ["ANTHROPIC_API_KEY"] = "test-key"
 os.environ["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{8899 + WORKER}"
+os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = ""
 os.environ["TAVILY_API_KEY"] = ""
 
 import httpx  # noqa: E402
@@ -61,6 +62,7 @@ async def claude_api():
 @pytest_asyncio.fixture
 async def client(claude_api):
     claude_api.requests.clear()
+    claude_api.headers.clear()
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test",
                                  headers={"X-User-Id": "niloy"}, timeout=120) as client:
         yield client

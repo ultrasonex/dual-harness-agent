@@ -14,7 +14,7 @@ export type AgentEvent =
   | { type: "done"; cost_usd: number; harness: HarnessName };
 export type Conversation = { id: string; title: string; harness: HarnessName | null; last_activity: string };
 export type User = { id: string; name: string };
-export type Config = { model: string; anthropic_ready: boolean; tools: { name: string; available: boolean }[] };
+export type Config = { model: string; ready: Record<HarnessName, boolean>; tools: { name: string; available: boolean }[] };
 export type Settings = {
   memory_enabled: boolean; recall_limit: number; memory_ttl_days: number | null; chat_ttl_days: number | null;
 };

@@ -113,12 +113,7 @@ function Desk({ user, users, config, onUser }: { user: User; users: User[]; conf
           <span className="truncate font-semibold">{chats?.find((c) => c.id === active?.id)?.title ?? "New chat"}</span>
           <Button variant="ghost" size="icon" aria-label="Show documents, memory and agents" onClick={() => setDrawer("panel")}><PanelRight /></Button>
         </header>
-        {!config.anthropic_ready && (
-          <p role="status" className="border-b bg-muted px-4 py-2 text-sm">
-            Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart the server to get answers.
-          </p>
-        )}
-        <Chat chat={active?.id ?? null} initial={active?.harness ?? null} start={start} onDone={refresh} />
+        <Chat ready={config.ready} chat={active?.id ?? null} initial={active?.harness ?? null} start={start} onDone={refresh} />
       </div>
 
       <aside aria-label="Workspace" className={cn(side, "right-0 flex min-h-0 flex-col border-l", drawer !== "panel" && "max-lg:hidden")}>

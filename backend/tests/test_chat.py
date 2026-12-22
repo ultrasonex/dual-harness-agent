@@ -220,3 +220,14 @@ async def test_settings_show_what_a_shorter_ttl_deletes(client):
     assert (await client.post("/api/settings/impact", json=new)).json() == {"memories": 1, "chats": 0}
     assert (await client.put("/api/settings", json=new)).json() == new
     assert (await client.get("/api/memories")).json() == []
+
+
+async def test_a_claude_plan_token_runs_the_claude_harness_only(client, claude_api, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "claude_code_oauth_token", "plan-token")
+    assert (await client.get("/api/config")).json()["ready"] == {"claude": True, "deep": False}
+    assert (await send(client, await new_chat(client), "hello", "claude"))[-1]["type"] == "done"
+    assert claude_api.headers and all(
+        h.get("authorization") == "Bearer plan-token" and not h.get("x-api-key") for h in claude_api.headers)

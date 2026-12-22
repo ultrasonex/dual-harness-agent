@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
 
     anthropic_api_key: str = ""
+    claude_code_oauth_token: str = ""  # your own Claude plan; only the Claude Agent SDK accepts it
     anthropic_base_url: str = ""  # tests point this at a scripted stand-in
     tavily_api_key: str = ""
     model: str = "claude-opus-5-6"

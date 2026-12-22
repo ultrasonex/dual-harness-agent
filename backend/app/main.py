@@ -81,7 +81,8 @@ async def users():
 async def config():
     return {
         "model": settings.model,
-        "anthropic_ready": bool(settings.anthropic_api_key),
+        "ready": {"claude": bool(settings.anthropic_api_key or settings.claude_code_oauth_token),
+                  "deep": bool(settings.anthropic_api_key)},
         "tools": [{"name": name, "available": name != "tavily_search" or bool(settings.tavily_api_key)}
                   for name in SUBAGENT_TOOLS],
     }

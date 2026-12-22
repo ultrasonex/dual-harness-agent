@@ -23,8 +23,8 @@ const EXAMPLES = [
   "Remember that I cover EU merchants.",
 ];
 
-export function Chat({ chat, initial, start, onDone }: {
-  chat: string | null; initial: HarnessName | null; start: () => Promise<string>; onDone: () => void;
+export function Chat({ ready, chat, initial, start, onDone }: {
+  ready: Record<HarnessName, boolean>; chat: string | null; initial: HarnessName | null; start: () => Promise<string>; onDone: () => void;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [harness, setHarness] = useState<HarnessName>("claude");
@@ -106,6 +106,12 @@ export function Chat({ chat, initial, start, onDone }: {
       </div>
 
       <form className="mx-auto w-full max-w-3xl px-4 pb-4" onSubmit={(e) => { e.preventDefault(); void submit(draft); }}>
+        {!ready[harness] && (
+          <p role="status" className="mb-2 rounded-md bg-muted px-3 py-2 text-sm">
+            {HARNESS[harness].label} needs <code>ANTHROPIC_API_KEY</code>
+            {harness === "claude" && <> or <code>CLAUDE_CODE_OAUTH_TOKEN</code></>} in <code>.env</code>. Add it and restart the server.
+          </p>
+        )}
         {error && <p role="alert" className="mb-2 flex items-start gap-2 text-sm text-destructive"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{error}</p>}
         <div className="overflow-hidden rounded-xl border-2 border-foreground/80 focus-within:border-deep">
           <textarea aria-label="Message" rows={2} value={draft} maxLength={20000} placeholder="Ask about a policy, an error or a merchant's question"
@@ -127,7 +133,7 @@ export function Chat({ chat, initial, start, onDone }: {
             </fieldset>
             {running
               ? <Button type="button" onClick={() => running.abort()}><Square /> Stop</Button>
-              : <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()}><ArrowUp /></Button>}
+              : <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim() || !ready[harness]}><ArrowUp /></Button>}
           </div>
         </div>
       </form>

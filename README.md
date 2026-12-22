@@ -13,10 +13,17 @@ A document-answering support agent that runs on two harnesses, the **Claude Agen
 
 ## Run it
 
-You need Docker and an [Anthropic API key](https://platform.claude.com/keys/api-keys). Replies are billed to that key, with a limit of 1 USD each.
+You need Docker and one of these:
+
+| You have | Put in `.env` | Harnesses | Paid by |
+|---|---|---|---|
+| An [Anthropic API key](https://platform.claude.com/keys/api-keys) | `ANTHROPIC_API_KEY` | Both | Use, up to 1 USD a reply |
+| A paid Claude plan, such as Pro | `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token` | Claude Agent SDK only | Your plan's usage limits |
+
+The plan token is for running the app yourself. Anthropic [does not allow](https://code.claude.com/docs/en/legal-and-compliance) serving other people through your plan, so use an API key for that. If both are set, the API key is used. On a plan, the cost shown under a reply is an estimate, not a bill.
 
 ```bash
-cp .env.example .env        # add ANTHROPIC_API_KEY
+cp .env.example .env        # add your key or token
 docker compose up --build
 ```
 

@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 app = FastAPI()
 requests: list[dict] = []  # every request body, for assertions
+headers: list[dict] = []  # and the headers of each
 ids = count(1)
 
 
@@ -71,6 +72,7 @@ def stop_for(body: dict, blocks: list[dict]) -> str:
 async def create(request: Request):
     body = await request.json()
     requests.append(body)
+    headers.append(dict(request.headers))
     said = said_in(body)
     if "[unauthorized]" in said:
         problem = {"type": "authentication_error", "message": "invalid x-api-key"}

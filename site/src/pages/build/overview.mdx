@@ -25,18 +25,25 @@ Everything else is shared: tools, database, memory, interface, limits and tests.
 
 ## Run it
 
-You need Docker and an [Anthropic API key](https://platform.claude.com/keys/api-keys). Live replies are billed to that key. The app stops each reply at 1 USD.
+You need Docker and one of these:
+
+| You have | Put in `.env` | Harnesses | Paid by |
+|---|---|---|---|
+| An [Anthropic API key](https://platform.claude.com/keys/api-keys) | `ANTHROPIC_API_KEY` | Both | Use, up to 1 USD a reply |
+| A paid Claude plan, such as Pro | `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token` | Claude Agent SDK only | Your plan's usage limits |
+
+The plan token is for running the app yourself. Anthropic [does not allow](https://code.claude.com/docs/en/legal-and-compliance) serving other people through your plan, so use an API key for that. If both are set, the API key is used. On a plan, the cost shown under a reply is an estimate, not a bill.
 
 ```bash
 git clone https://github.com/ultrasonex/dual-harness-agent
 cd dual-harness-agent
-cp .env.example .env      # then add ANTHROPIC_API_KEY to .env
+cp .env.example .env      # then add your key or token to .env
 docker compose up --build
 ```
 
 Open `http://localhost:8000`, upload the PDF and the two Markdown guides from `samples/harbor`, and ask about the Spanish merchant.
 
-**No key yet?** You can still run the whole test suite. It drives both real SDKs against a scripted stand-in for the Claude API, so it costs nothing.
+**Neither yet?** You can still run the whole test suite. It drives both real SDKs against a scripted stand-in for the Claude API, so it costs nothing.
 
 ```bash
 docker compose up -d --wait db

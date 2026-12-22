@@ -88,7 +88,8 @@ def build_options(turn: Turn, config_dir: str) -> ClaudeAgentOptions:
         max_budget_usd=settings.max_budget_usd,
         include_partial_messages=True,
         env={
-            "ANTHROPIC_API_KEY": settings.anthropic_api_key,
+            "ANTHROPIC_API_KEY": settings.anthropic_api_key,  # wins over the plan token when both are set
+            "CLAUDE_CODE_OAUTH_TOKEN": settings.claude_code_oauth_token,
             **({"ANTHROPIC_BASE_URL": settings.anthropic_base_url} if settings.anthropic_base_url else {}),
             "CLAUDE_CONFIG_DIR": config_dir,
             "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",

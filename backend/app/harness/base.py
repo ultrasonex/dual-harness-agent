@@ -40,7 +40,7 @@ class HarnessError(Exception):
 # Different stops need different responses. Retrying a refusal or a full context only costs money.
 MESSAGES = {
     "rate_limited": "Claude is busy or your rate limit was reached. Try again in a minute.",
-    "auth": "The Anthropic API key is missing or invalid. Check ANTHROPIC_API_KEY in .env.",
+    "auth": "The Anthropic API key or Claude plan token is missing or invalid. Check .env.",
     "billing": "The Anthropic account has no available credit.",
     "refused": "Claude declined this request.",
     "output_limit": "The answer reached its length limit and is incomplete. Ask for a shorter answer.",
