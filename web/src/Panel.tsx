@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { cn } from "./utils";
+import { cn, count } from "./utils";
 
 export function Panel({ config, version, onChange }: { config: Config; version: number; onChange: () => void }) {
   return (
@@ -70,7 +70,7 @@ function Documents() {
         {items?.map((doc) => (
           <li key={doc.id} className="flex items-center gap-2 py-2 text-sm">
             <div className="min-w-0 flex-1"><p className="truncate font-medium">{doc.name}</p>
-              <p className="text-muted-foreground">{doc.pages} {doc.pages === 1 ? "page" : "pages"}, {doc.chunks} passages</p></div>
+              <p className="text-muted-foreground">{count(doc.pages, "page")}, {count(doc.chunks, "passage")}</p></div>
             <Button variant="ghost" size="icon" aria-label={`Delete ${doc.name}`} onClick={() =>
               confirm(`Delete ${doc.name}?`) && act(() => api(`/documents/${doc.id}`, "DELETE"))}><Trash2 /></Button>
           </li>))}
@@ -202,7 +202,7 @@ function SettingsForm({ version, onSaved }: { version: number; onSaved: () => vo
     try {
       const lost = await api<{ memories: number; chats: number }>("/settings/impact", "POST", settings);
       if ((lost.memories || lost.chats) && !confirm(
-        `These settings permanently delete ${lost.memories} memories and ${lost.chats} chats that are already older. Continue?`)) return;
+        `These settings permanently delete ${count(lost.memories, "memory", "memories")} and ${count(lost.chats, "chat")} already past the new limit. Continue?`)) return;
       await api("/settings", "PUT", settings);
       setStatus("Saved"); onSaved();
     } catch (e) { setError((e as Error).message); }
